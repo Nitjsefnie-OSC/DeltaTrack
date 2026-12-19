@@ -11,6 +11,7 @@
 #   - packaging-gate
 #   - remaining-slow
 #   - test [no checkout step - no Provenance step added, none invented] [keeps its own if: (always()) - evaluated as written on workflow_dispatch too]
+#   - pip-audit
 # DELIBERATELY EXCLUDED (loud):
 #   - none
 
@@ -357,3 +358,32 @@ jobs:
           fi
         done
         echo "All required jobs succeeded."
+  pip-audit:
+    name: pip-audit (production deps)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        ref: ${{ inputs.target_ref }}
+    - name: Provenance
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "tested_target_ref=${{ inputs.target_ref }}"
+        checked_out_sha="$(git rev-parse HEAD)"
+        if [[ ! "$checked_out_sha" =~ ^[0-9a-f]{40}$ ]]; then
+          echo "::error::git rev-parse HEAD did not produce a 40-character commit SHA: $checked_out_sha"
+          exit 1
+        fi
+        printf 'checked-out SHA: %s\n' "$checked_out_sha"
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+    - name: Set up Python
+      run: uv python install
+    - name: Export production requirements
+      run: |
+        uv export --locked --no-default-groups --group web --group fetch --no-emit-project --format requirements-txt -o requirements-prod.txt
+    - name: Audit dependencies
+      run: uvx pip-audit -r requirements-prod.txt
