@@ -91,7 +91,7 @@ jobs:
     - name: Make a working directory outside the checkout
       run: mkdir -p "${{ runner.temp }}/not-the-repo-root"
     - name: Run remaining slow suites (shard 1 of 2)
-      if: ${{ success() && matrix.shard == 1 }}
+      if: success() && (!cancelled() && matrix.shard == 1)
       working-directory: ${{ runner.temp }}/not-the-repo-root
       run: |
         uv run --locked --project "$GITHUB_WORKSPACE" pytest -v -m slow "$GITHUB_WORKSPACE/tests/test_structure_tree.py" "$GITHUB_WORKSPACE/tests/test_xml_provision_headings.py" "$GITHUB_WORKSPACE/tests/test_pdf_wrapped_accounts.py" "$GITHUB_WORKSPACE/tests/test_diff_bill.py" "$GITHUB_WORKSPACE/tests/test_pdf_xml_prose_recall.py" "$GITHUB_WORKSPACE/tests/test_report_from_document.py" "$GITHUB_WORKSPACE/tests/test_xml_compare.py" "$GITHUB_WORKSPACE/tests/test_toc_tree.py" "$GITHUB_WORKSPACE/tests/test_format_html.py" "$GITHUB_WORKSPACE/tests/test_manifest_report_fixtures.py" "$GITHUB_WORKSPACE/tests/test_canonical_tree.py" "$GITHUB_WORKSPACE/tests/test_pdf_watermark_recall.py" "$GITHUB_WORKSPACE/tests/test_formatters_text_serializer.py" "$GITHUB_WORKSPACE/tests/test_pdf_xml_withheld_recall.py" "$GITHUB_WORKSPACE/tests/test_summary_parity.py" "$GITHUB_WORKSPACE/tests/test_cli_api_parity.py"
